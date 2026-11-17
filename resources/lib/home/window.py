@@ -6,6 +6,7 @@ detail pages with more episodes of the show, made for remote controls.
 
 SPDX-License-Identifier: MIT
 """
+import datetime
 import os
 import threading
 import time
@@ -19,7 +20,7 @@ import xbmc
 import xbmcgui
 
 import resources.lib.appContext as appContext
-from resources.lib.home import data
+from resources.lib.home import categories, data
 
 ACTION_MOVE_LEFT = 1
 ACTION_MOVE_RIGHT = 2
@@ -71,6 +72,8 @@ SEARCH_CACHE_ITEMS = 30
 SHOW_INDEX_SECONDS = 3600
 
 CACHE_SECONDS = 300
+# evenings in the grid of "last evening on TV"
+EVENING_DAYS = 7
 # tiles per grid page, independent of the page size of the listings,
 # a multiple of the columns of the grid
 GRID_PAGE_TILES = 100
@@ -87,6 +90,7 @@ WINDOW_PROPERTY = 'mediathekview_home_window'
 TAB_HOME = 'home'
 TAB_LIVE = 'live'
 TAB_CHANNELS = 'channels'
+TAB_CATEGORIES = 'categories'
 TAB_LETTERS = 'letters'
 TAB_SEARCH = 'search'
 TAB_MORE = 'more'
@@ -394,6 +398,7 @@ class HomeWindow(xbmcgui.WindowXML):
             {'id': TAB_HOME, 'title': _string(30610)},
             {'id': TAB_LIVE, 'title': _string(30611)},
             {'id': TAB_CHANNELS, 'title': _string(30612)},
+            {'id': TAB_CATEGORIES, 'title': _string(30700)},
             {'id': TAB_LETTERS, 'title': _string(30613)},
             {'id': TAB_SEARCH, 'title': _string(30614)},
             {'id': TAB_MORE, 'title': _string(30615)},
@@ -455,6 +460,8 @@ class HomeWindow(xbmcgui.WindowXML):
             return self._live_rows()
         if tab_id == TAB_CHANNELS:
             return self._channel_list_rows()
+        if tab_id == TAB_CATEGORIES:
+            return self._category_rows()
         if tab_id == TAB_LETTERS:
             return self._letter_rows()
         if tab_id == TAB_MORE:
@@ -475,14 +482,18 @@ class HomeWindow(xbmcgui.WindowXML):
     def _home_rows(self):
         def _load(db):
             rows = []
-            rows.append({'title': _string(30621), 'items': data.recent_films(db, exclude=data.FOREIGN_CHANNELS),
-                         'more': lambda db: data.recent_films(db, exclude=data.FOREIGN_CHANNELS, limit=data.SEARCH_MAX_ITEMS)})
+            # what was on TV last night instead of the newest videos, many of them short clips and series
+            evening = data.evening_films(db)
+            title = _string(30702 if data.last_evening(db) == datetime.date.today() else 30701)
+            rows.append({'title': title, 'items': evening, 'show_all': True,
+                         'more': lambda db: data.evening_films(db, days=EVENING_DAYS, limit=data.SEARCH_MAX_ITEMS)})
             live = data.livestreams(db)
             if live:
                 rows.append({'title': _string(30622), 'items': [i for row in data.live_rows(live)[:1] for i in row[1]]})
-            for string_id, conditions, min_duration, days in data.GENRE_ROWS:
-                rows.append({'title': _string(string_id), 'items': data.genre_films(db, conditions, min_duration, days),
-                             'more': lambda db, c=conditions, m=min_duration, d=days: data.genre_films(db, c, m, d, limit=data.SEARCH_MAX_ITEMS)})
+            found = self._categories()
+            for key, string_id in ((c[0], c[1]) for c in categories.CATEGORIES if c[0] in categories.HOME_CATEGORIES):
+                items = found.get(key) or []
+                rows.append({'title': _string(string_id), 'items': items[:data.ROW_MAX_ITEMS], 'more': lambda db, i=items: i})
             rows.append({'title': _string(30629), 'items': data.new_shows(db)})
             for channel in ('ARD', 'ZDF', 'ARTE.DE', '3Sat'):
                 name = data.channel_info(channel)[0]
@@ -508,6 +519,20 @@ class HomeWindow(xbmcgui.WindowXML):
             personal.append({'title': _string(30668), 'items': watchlist, 'show_all': len(watchlist) >= data.ROW_MAX_ITEMS,
                              'more': lambda db: data.watchlist(db, limit=data.WATCHLIST_MAX_ITEMS)})
         return self._with_history(personal + rows)
+
+    def _categories(self):
+        """ The films of the categories, shared by the home tab and the categories tab """
+        return self._cached('categories', data.categorized)
+
+    def _category_rows(self):
+        if not self._database_ready():
+            return []
+        found = self._categories()
+        rows = []
+        for key, string_id in ((c[0], c[1]) for c in categories.CATEGORIES):
+            items = found.get(key) or []
+            rows.append({'title': _string(string_id), 'items': items[:data.ROW_MAX_ITEMS], 'more': lambda db, i=items: i})
+        return self._with_history(rows)
 
     def _live_rows(self):
         if not self._database_ready():

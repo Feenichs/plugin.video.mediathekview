@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="plugin.video.mediathekview"
 	name="MediathekView"
-	version="1.1.3~tv19"
+	version="1.1.3~tv20"
 	provider-name="MediathekView.de, Leo Moll">
 	<requires>
 		<import addon="xbmc.python" version="3.0.0"/>
@@ -34,6 +34,10 @@
 		<description lang="en_GB">Gives access to most video-platforms from German public service broadcasters using the database of MediathekView.de</description>
 		<description lang="it_IT">Fornisce l'accesso a gran parte delle piattaforme video operate dalle emittenti pubbliche tedesche usando la banca dati di MediathekView.de</description>
 		<news>
+v.1.1.3~tv20 (2026-11-17):
+- [new] TV interface: "Last night on TV" on the home tab instead of the newest videos: the films of the national channels and the regional ones from 20:00 to 23:00, at least 40 minutes long, repeats and other versions left out; "show all" lists the last 7 evenings
+- [new] TV interface: tab "Categories" with movies, crime, documentaries, knowledge, children, satire and comedy, talk shows, concerts and music and sport of the last 30 days, guessed from the name of the show, the channel, the duration and words in the title and the description
+- [new] TV interface: the rows of movies, crime and documentaries of the home tab use these categories: movies are also recognized by the description ("Comedy, Germany 2019"), episodes of series and crime series are no longer listed as movies
 v.1.1.3~tv19 (2026-11-17):
 - [fix] TV interface: the search can be typed with a keyboard and the number keys of the remote again: the text above the keyboard of the window is a text field, it has the focus when the search tab opens, OK opens Kodi's keyboard; number keys on the keyboard of the window or on the results type into it, Back and BackSpace delete the last character
 v.1.1.3~tv18 (2026-11-17):

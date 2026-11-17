@@ -724,6 +724,42 @@ msgctxt "#30698"
 msgid "1 show"
 msgstr ""
 
+msgctxt "#30700"
+msgid "Categories"
+msgstr ""
+
+msgctxt "#30701"
+msgid "Last night on TV"
+msgstr ""
+
+msgctxt "#30702"
+msgid "Tonight on TV"
+msgstr ""
+
+msgctxt "#30704"
+msgid "Knowledge"
+msgstr ""
+
+msgctxt "#30705"
+msgid "Children"
+msgstr ""
+
+msgctxt "#30706"
+msgid "Satire and comedy"
+msgstr ""
+
+msgctxt "#30707"
+msgid "Talk shows"
+msgstr ""
+
+msgctxt "#30708"
+msgid "Concerts and music"
+msgstr ""
+
+msgctxt "#30709"
+msgid "Sport"
+msgstr ""
+
 msgctxt "#30901"
 msgid "Quick Search"
 msgstr "Quick Search"

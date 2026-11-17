@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 import resources.lib.appContext as appContext
 import resources.lib.mvutils as mvutils
 import resources.lib.extendedSearchModel as ExtendedSearchModel
-from resources.lib.home import fontwidths
+from resources.lib.home import categories, fontwidths
 
 try:
     from resources.lib import images
@@ -128,14 +128,14 @@ FILM_SHOWS = ('Filme%', 'Kino - Filme%', '%Fernsehfilm%', 'Das kleine Fernsehspi
 # shows of unrelated films: a film without an image does not get the image of another one
 COLLECTION_SHOWS = FILM_SHOWS + ('Dokumentation%', '%Dokumentarfilm%', '%Kurzfilm%')
 
-# rows of the home tab built from show names: (string id, conditions on showname, minimum duration, days)
-GENRE_ROWS = (
-    (30623, tuple("showname LIKE '%s'" % pattern for pattern in FILM_SHOWS), 3600, 30),
-    (30625, ("showname = 'Tatort'", "showname LIKE 'Polizeiruf%'", "showname LIKE '%Krimi%'",
-             "showname LIKE 'SOKO%'", "showname = 'Der Alte'", "showname = 'Ein starkes Team'"), 2400, 30),
-    (30624, ("showname LIKE '%Doku%'", "showname LIKE 'Dokumentation%'", "showname LIKE '%Reportage%'",
-             "showname = 'Terra X'", "showname LIKE '%Dokumentarfilm%'"), 1500, 30),
-)
+# the row of the last evening on TV: films from 19:55 to 23:00 of these channels, the national ones first
+EVENING_CHANNELS = ('ARD', 'ZDF', '3Sat', 'ARTE.DE', 'ONE', 'ZDFneo', 'ZDFinfo', 'PHOENIX', 'BR', 'HR', 'MDR', 'NDR',
+                    'RBB', 'SR', 'SWR', 'WDR', 'ARD-alpha', 'tagesschau24')
+EVENING_START = (19, 55)
+EVENING_SECONDS = 3 * 3600 + 5 * 60
+EVENING_MIN_DURATION = 2400
+# versions of the same film: "(Originalversion mit Untertitel)", "(Audiodeskription)"
+VARIANT = re.compile(r'\s*\((originalversion|ov|mit untertitel|audiodeskription|klare sprache|gebärdensprache)[^)]*\)')
 
 
 def _settings():
@@ -178,6 +178,10 @@ class Database(object):
 
     def films(self, conditions=(), params=(), order='aired DESC', limit=ROW_MAX_ITEMS, home=False):
         """ Films matching the conditions and the filters of the settings """
+        return [film_item(row) for row in self.film_rows(conditions, params, order, limit, home)]
+
+    def film_rows(self, conditions=(), params=(), order='aired DESC', limit=ROW_MAX_ITEMS, home=False):
+        """ The rows of the database of films(), for many films that are not all shown """
         settings = _settings()
         where = list(conditions)
         args = list(params)
@@ -204,7 +208,7 @@ class Database(object):
         sql += ' ORDER BY ' + order
         if limit:
             sql += ' LIMIT %d' % int(limit)
-        return [film_item(row) for row in self.execute(sql, args)]
+        return self.execute(sql, args)
 
     def status(self):
         rows = self.execute('SELECT status, lastupdate FROM status')
@@ -231,12 +235,12 @@ def hide_variants():
     return appContext.ADDONCLASS.getSetting('tvhidevariants') != 'false'
 
 
-def _dedupe(items, limit):
-    """ The same film is often listed twice, e.g. by ARD and the regional channel """
+def _dedupe(items, limit, repeats=False):
+    """ The same film is often listed twice, e.g. by ARD and the regional channel; repeats: also later showings """
     seen = set()
     result = []
     for item in items:
-        key = (item['label'].lower(), item['show'].lower(), item['aired'] // 600)
+        key = (VARIANT.sub('', item['label'].lower()), item['show'].lower(), 0 if repeats else item['aired'] // 600)
         if key in seen:
             continue
         seen.add(key)
@@ -258,11 +262,50 @@ def recent_films(db, channels=None, days=2, limit=ROW_MAX_ITEMS, home=True, excl
     return _dedupe(db.films(conditions, params, limit=limit * 2, home=home), limit)
 
 
-def genre_films(db, show_conditions, min_duration, days, limit=ROW_MAX_ITEMS):
-    conditions = ['(%s)' % ' OR '.join(show_conditions), 'duration >= ?', 'aired > ?',
-                  'channel NOT IN (%s)' % ','.join('?' * len(FOREIGN_CHANNELS))]
-    params = [min_duration, db.since(days)] + list(FOREIGN_CHANNELS)
-    return _dedupe(db.films(conditions, params, limit=limit * 2, home=True), limit)
+def categorized(db, limit=SEARCH_MAX_ITEMS):
+    """
+    {category key: films}: the films of the last days in the categories they were guessed to belong to,
+    newest first, for the rows of the home tab and the categories tab; the database is read once
+    """
+    rows = db.film_rows(['aired > ?', 'duration >= ?', 'channel NOT IN (%s)' % ','.join('?' * len(FOREIGN_CHANNELS))],
+                        [db.since(categories.DAYS), categories.MIN_DURATION] + list(FOREIGN_CHANNELS), limit=None)
+    found = {}
+    for row in rows:
+        for key in categories.classify(row[1], row[2], row[3], row[4], row[5]):
+            found.setdefault(key, []).append(row)
+    # versions of the same film are left out, a few more are read for them
+    return dict((key, _dedupe([film_item(row) for row in matches[:limit * 2]], limit)) for key, matches in found.items())
+
+
+def last_evening(db):
+    """ The day of the last evening the film list has: today from 23:00 on, otherwise yesterday """
+    reference = datetime.fromtimestamp(db.since(0))
+    return reference.date() if reference.hour >= 23 else reference.date() - timedelta(days=1)
+
+
+def evening_films(db, days=1, limit=ROW_MAX_ITEMS):
+    """
+    The films of the last evenings on TV, from about 20:00 to 23:00 and at least 40 minutes long: the last
+    evening first, the national channels before the regional ones, then by the time they were on
+    """
+    last = last_evening(db)
+    windows = []
+    for number in range(days):
+        day = last - timedelta(days=number)
+        start = int(time.mktime(datetime(day.year, day.month, day.day, *EVENING_START).timetuple()))
+        windows.append((start, start + EVENING_SECONDS))
+    conditions = ['(%s)' % ' OR '.join('aired BETWEEN ? AND ?' for _ in windows), 'duration >= ?',
+                  'channel IN (%s)' % ','.join('?' * len(EVENING_CHANNELS))]
+    params = [value for window in windows for value in window] + [EVENING_MIN_DURATION] + list(EVENING_CHANNELS)
+    order = [channel.lower() for channel in EVENING_CHANNELS]
+
+    def _key(item):
+        evening = next((n for n, (start, end) in enumerate(windows) if start <= item['aired'] <= end), days)
+        channel = item['channel'].lower()
+        return evening, order.index(channel) if channel in order else len(order), item['aired']
+
+    items = sorted(db.films(conditions, params, limit=None), key=_key)
+    return _dedupe(items, limit, repeats=True)
 
 
 def show_films(db, showids, channels=None, limit=SHOW_MAX_ITEMS):

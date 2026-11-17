@@ -3,9 +3,14 @@
 **Deutsch:** Dieser Fork des [MediathekView-Addons](https://github.com/mediathekview/plugin.video.mediathekview) bringt
 eine Oberfläche wie die Mediathek-Apps auf Fire TV, gemacht für die Fernbedienung:
 
-- Tab-Leiste: *Startseite*, *Live*, *Sender*, *A–Z*, *Suche* und *Mehr*
-- Startseite mit Reihen: *Weiterschauen*, *Neue Folgen meiner Sendungen*, *Merkliste*, *Neu in den Mediatheken*, *Jetzt live*, *Spielfilme*, *Krimis*,
-  *Dokus und Reportagen*, *Sendungen mit neuen Folgen*, *Neu bei ARD/ZDF/arte/3sat*
+- Tab-Leiste: *Startseite*, *Live*, *Sender*, *Rubriken*, *A–Z*, *Suche* und *Mehr*
+- Startseite mit Reihen: *Weiterschauen*, *Neue Folgen meiner Sendungen*, *Merkliste*, *Gestern Abend im Fernsehen*
+  (Hauptsender und Dritte, 20 bis 23 Uhr, ab 40 Minuten), *Jetzt live*, *Spielfilme*, *Krimis*, *Dokus und Reportagen*,
+  *Sendungen mit neuen Folgen*, *Neu bei ARD/ZDF/arte/3sat*
+- *Rubriken*: Spielfilme, Krimis, Dokus und Reportagen, Wissen, Kinder, Satire und Comedy, Talkshows, Konzerte und
+  Musik, Sport – jeweils die Videos der letzten 30 Tage. Die Filmliste hat keine Genres: die Rubriken werden aus Name
+  der Sendung, Sender, Dauer und Stichwörtern in Titel und Beschreibung erraten (Spielfilme z. B. an „Komödie,
+  Deutschland 2019“, Folgen von Serien zählen nicht), einzelne Fehlgriffe kommen vor
 - Große Vorschau des ausgewählten Videos (Bild, Sendung, Titel, Sender, Sendezeit, Dauer, HD/UT, Beschreibung)
 - Vorschaubilder von den Webseiten der Mediatheken (ARD-Mediathek, ZDF, 3sat, arte, KiKA, ORF, SRF, DW u. a.): die
   Datenbank von MediathekView enthält keine Bilder, der Service legt deshalb aus der Filmliste einen Index der
@@ -47,7 +52,8 @@ Senderlogos u. a.
 
 **English:** This fork of the [MediathekView add-on](https://github.com/mediathekview/plugin.video.mediathekview)
 adds an interface like the media library apps on Fire TV, made for remote controls: a tab bar, rows of tiles with
-preview images from the websites of the media libraries and a large preview, detail pages with more episodes, "continue watching" with saved
+"last night on TV", categories guessed from the film list (movies, crime, documentaries, knowledge, children, satire,
+talk shows, music, sport), preview images from the websites of the media libraries and a large preview, detail pages with more episodes, "continue watching" with saved
 positions, grouped livestreams, channel pages, shows from A to Z with a filter, a search by words that ignores their
 order, hyphens and the spelling of umlauts, shows results while typing and suggests similar names, "my shows" with their new episodes and a
 watchlist. It also fixes several bugs of the

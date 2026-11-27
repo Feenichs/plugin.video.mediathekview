@@ -25,7 +25,7 @@ XML_PATH = os.path.join(SKIN, '1080i', 'script-mediathekview-home.xml')
 MEDIA = os.path.join(SKIN, 'media')
 ICONS = os.path.join(ROOT, 'resources', 'icons')
 
-ADDON = 'plugin.video.mediathekview'
+ADDON = 'plugin.video.mediathekview.tv'
 NUM_ROWS = 14
 
 # Colours (AARRGGBB): night blue background like the MediathekView icon, yellow accent

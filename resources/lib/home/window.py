@@ -85,7 +85,7 @@ FILTER_KEY_RELEASE = 0.8
 PLAYBACK_END_DELAY = 2
 # a search without a matching show: suggestions of similar names come first if fewer videos were found
 SUGGESTIONS_FIRST = 20
-WINDOW_PROPERTY = 'mediathekview_home_window'
+WINDOW_PROPERTY = 'plugin.video.mediathekview.tv-home_window'
 
 TAB_HOME = 'home'
 TAB_LIVE = 'live'

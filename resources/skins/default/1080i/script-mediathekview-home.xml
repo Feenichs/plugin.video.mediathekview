@@ -914,7 +914,7 @@
             <aligny>center</aligny>
             <texturefocus border="28" colordiffuse="FFFFFFFF">mv_pill.png</texturefocus>
             <texturenofocus border="28" colordiffuse="26FFFFFF">mv_pill.png</texturenofocus>
-            <hinttext>[COLOR FF8FA3BF]$ADDON[plugin.video.mediathekview 30647][/COLOR]</hinttext>
+            <hinttext>[COLOR FF8FA3BF]$ADDON[plugin.video.mediathekview.tv 30647][/COLOR]</hinttext>
             <onup>100</onup>
             <ondown>600</ondown>
             <onleft>610</onleft>
@@ -8406,7 +8406,7 @@
                 <aligny>center</aligny>
                 <texturefocus border="28" colordiffuse="FFFFFFFF">mv_pill.png</texturefocus>
                 <texturenofocus border="28" colordiffuse="26FFFFFF">mv_pill.png</texturenofocus>
-                <hinttext>[COLOR FF8FA3BF]$ADDON[plugin.video.mediathekview 30649][/COLOR]</hinttext>
+                <hinttext>[COLOR FF8FA3BF]$ADDON[plugin.video.mediathekview.tv 30649][/COLOR]</hinttext>
                 <onup>100</onup>
                 <ondown>800</ondown>
                 <onleft>805</onleft>
@@ -9563,7 +9563,7 @@
             <align>center</align>
             <font>font13</font>
             <textcolor>FF8FA3BF</textcolor>
-            <label>$ADDON[plugin.video.mediathekview 30675]</label>
+            <label>$ADDON[plugin.video.mediathekview.tv 30675]</label>
             <visible>String.IsEqual(Window.Property(loading),true)</visible>
             <animation effect="fade" start="100" end="40" time="800" pulse="true" condition="true">Conditional</animation>
         </control>
@@ -9572,7 +9572,7 @@
             <align>center</align>
             <font>font14</font>
             <textcolor>FF8FA3BF</textcolor>
-            <label>$ADDON[plugin.video.mediathekview 30676]</label>
+            <label>$ADDON[plugin.video.mediathekview.tv 30676]</label>
             <visible>String.IsEqual(Window.Property(empty),true) + !String.IsEqual(Window.Property(loading),true) + String.IsEmpty(Window.Property(empty_text))</visible>
         </control>
         <control type="textbox">

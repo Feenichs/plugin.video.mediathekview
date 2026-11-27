@@ -1,6 +1,6 @@
 # Kodi Media Center language file
 # Addon Name: MediathekView
-# Addon id: plugin.video.mediathekview
+# Addon id: plugin.video.mediathekview.tv
 # Addon Provider: leo.moll@yeasoft.com
 msgid ""
 msgstr ""

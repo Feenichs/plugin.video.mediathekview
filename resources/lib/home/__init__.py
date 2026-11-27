@@ -3,7 +3,7 @@
 
 
 def open_home_window():
-    """ Open the TV interface, run as script: RunScript(plugin.video.mediathekview,home) """
+    """ Open the TV interface, run as script: RunScript(plugin.video.mediathekview.tv,home) """
     import xbmcaddon
     import resources.lib.appContext as appContext
     from resources.lib.loggerKodi import LoggerKodi

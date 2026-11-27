@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Opens the TV interface: RunScript(plugin.video.mediathekview,home)
+Opens the TV interface: RunScript(plugin.video.mediathekview.tv,home)
 
 SPDX-License-Identifier: MIT
 """
